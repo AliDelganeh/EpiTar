@@ -28,31 +28,23 @@ class CrossAttention(nn.Module):
         input:
             x: (batch, num_heads, seq_len, head_dim)
         """
-        _, _, seq_len, head_dim = x.shape
 
+        _, _, seq_len, head_dim = x.shape
         assert head_dim % 2 == 0, ("RoPE requires an even head dimension")
 
         # Calculate frequencies and angles
-        i = torch.arange(
-            0, head_dim, 2, device=x.device, dtype=torch.float32
-            )
+        i = torch.arange(0, head_dim, 2, device=x.device, dtype=torch.float32)
 
         inv_freq = 1.0 / (base ** (i / head_dim))
 
-        pos = torch.arange(
-            seq_len, device=x.device, dtype=torch.float32
-            )
+        pos = torch.arange(seq_len, device=x.device, dtype=torch.float32)
 
         angles = torch.outer(pos, inv_freq)
 
-        cos = torch.cat(
-            [angles.cos(), angles.cos()], dim=-1)[None, None, :, :]
-        
+        cos = torch.cat([angles.cos(), angles.cos()], dim=-1)[None, None, :, :] #(1, 1, seq_len, head_dim)
+        sin = torch.cat([angles.sin(), angles.sin()], dim=-1)[None, None, :, :] 
 
-        sin = torch.cat(
-            [angles.sin(), angles.sin()], dim=-1)[None, None, :, :]
-
-        # Match the input tensor's dtype
+        # Match the input tensors dtype
         cos = cos.to(dtype=x.dtype)
         sin = sin.to(dtype=x.dtype)
 
@@ -70,7 +62,7 @@ class CrossAttention(nn.Module):
         return x.transpose(1, 2)
 
 
-    def forward(self, x1, x2, key_padding_mask=None):
+    def forward(self, x1, x2, key_padding_mask=None, return_attention=True):
         """
         Args:
             x1: (batch, q_len, h_dim) - Query (like mRNA)
@@ -97,10 +89,10 @@ class CrossAttention(nn.Module):
                 attn_mask = key_padding_mask.unsqueeze(1).unsqueeze(2)  # (batch, 1, 1, k_len)
                 attn_mask = attn_mask.to(device=x1.device, dtype=torch.bool)
 
-        if self.training:
+        if not return_attention:
             attn_output = F.scaled_dot_product_attention(q, k, v,
                                                          attn_mask=attn_mask,
-                                                         dropout_p=self.dropout,
+                                                         dropout_p=self.dropout if self.training else 0.0,
                                                          is_causal=False)
 
         else:
@@ -115,53 +107,51 @@ class CrossAttention(nn.Module):
 
         # Reshape back to (batch, q_len, h_dim)
         attn_output = attn_output.transpose(1, 2).contiguous()
-        attn_output = attn_output.reshape(
-            batch, q_len, self.num_heads * self.head_dim
-        )
+        attn_output = attn_output.reshape(batch, q_len, self.num_heads * self.head_dim)
+       
         output = self.out_proj(attn_output)
         output = self.out_dropout(output)
 
-        if self.training:
-            return output
-        else:
+        if return_attention:
             return output, attn_weights
 
-class TransformerBlock(nn.Module):
-    def __init__(self, h_dim=768, attn_dim=128, num_heads=8, dropout=0.1):
-        super().__init__()
+        return output
 
+class TransformerBlock(nn.Module):
+    def __init__(self, h_dim, attn_dim=128, num_heads=8, dropout=0.1):
+        super().__init__()
+        
         self.norm1_q = nn.LayerNorm(h_dim)
         self.norm1_kv = nn.LayerNorm(h_dim)
-        self.attention = CrossAttention(h_dim=h_dim, attn_dim=attn_dim,
-                                        num_heads=num_heads, dropout=dropout)
+        self.attention = CrossAttention(h_dim=h_dim, attn_dim=attn_dim, num_heads=num_heads,
+                                         dropout=dropout)
         self.norm2 = nn.LayerNorm(h_dim)
-
+    
         self.ffn = nn.Sequential(
             nn.Linear(h_dim, 2 * h_dim),
             nn.GELU(),
             nn.Dropout(dropout),
             nn.Linear(2 * h_dim, h_dim),
-            nn.Dropout(dropout),
+            nn.Dropout(dropout)
         )
 
-    def forward(self, x1, x2, key_padding_mask=None):
-        if self.training:
-            attn_out = self.attention(
-                self.norm1_q(x1),
-                self.norm1_kv(x2),
-                key_padding_mask=key_padding_mask)
+    def forward(self, x1, x2, key_padding_mask=None, return_attention=False):
+        result = self.attention(
+            self.norm1_q(x1),
+            self.norm1_kv(x2),
+            key_padding_mask=key_padding_mask,
+            return_attention=return_attention)
 
+        if return_attention:
+            attn_out, attn_weight = result
         else:
-            attn_out, attn_weight = self.attention(
-                self.norm1_q(x1),
-                self.norm1_kv(x2),
-                key_padding_mask=key_padding_mask)
+            attn_out = result
 
         x = x1 + attn_out
         # FFN Residual Connection
         x = x + self.ffn(self.norm2(x))
 
-        if self.training:
-            return x
-        else:
-            return attn_weight, x
+        if return_attention:
+            return x, attn_weight
+
+        return x

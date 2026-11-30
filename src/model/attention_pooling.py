@@ -3,7 +3,7 @@ import torch.nn as nn
 
 class AttentionPooling(nn.Module):
     def __init__(self, h_dim):
-        super().__init__(h_dim)
+        super().__init__()
         self.h_dim = h_dim
 
         #project each embedding vector to scaler
@@ -20,11 +20,13 @@ class AttentionPooling(nn.Module):
             x: (batch, seq_len, latent dim)
             attention_mask: (batch, seq_len)
         """
+
         alpha = self.alpha_weight(x) #(b, s, 1)
 
         if attention_mask is not None:
-            alpha = alpha.unsqueeze(-1) #(b, s)
-            alpha = alpha.masked_fill(attention_mask == 0, -1e8)
+            attention_mask = attention_mask.bool()
+            alpha = alpha.squeeze(-1) #(b, s)
+            alpha = alpha.masked_fill(~attention_mask, float("-inf"))
 
         alpha = torch.softmax(alpha, dim = -1).unsqueeze(-1)
 

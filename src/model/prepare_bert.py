@@ -4,7 +4,7 @@ from transformers.models.bert.configuration import BertConfig
 from peft import get_peft_model, LoraConfig, TaskType
 
 class Prepare:
-  def __init__(self, target_module, model_path, tokenizer_path):
+  def __init__(self, target_module, model_path, tokenizer_path=None):
       self.target_module = target_module
 
       self.model_path= model_path

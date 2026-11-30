@@ -33,8 +33,8 @@ def train_loop(model, critic1, critic2, num_epochs, batch_size,
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     amp_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
-    scaler = GradScaler(enabled=torch.cuda.is_available())
-
+    use_amp = device.type == "cuda"
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp and amp_dtype == torch.float16)        
  
     criterion = MultiTaskLoss(use_focal=use_focal, use_jsd=True, w_neg=w_neg, w_pos=w_pos).to(device)
     val_criterion = MultiTaskLoss(use_focal=use_focal, use_jsd=False, w_neg=w_neg, w_pos=w_pos).to(device)
@@ -55,13 +55,13 @@ def train_loop(model, critic1, critic2, num_epochs, batch_size,
     stage1_parameter = get_stage1_params(model, lr=lr_head)
     optimizer = torch.optim.AdamW(stage1_parameter)
     for g in optimizer.param_groups:
-        g["base_lr"] = g["base_lr"]
+        g["base_lr"] = g["lr"]
     
     critic_optimizer = torch.optim.AdamW(list(critic1.parameters()) + list(critic2.parameters()), lr=lr_head)
     
     if resume and os.path.exists(checkpoint_path):
         print("checkpoint exist and  checkpoint is loading")
-        checkpoint = torch.load(checkpoint_path, map_location = device)
+        checkpoint = torch.load(checkpoint_path, map_location=device)
 
         model.load_state_dict(checkpoint["model_state_dict"])
         critic1.load_state_dict(checkpoint["critic1_state_dict"])
@@ -75,23 +75,22 @@ def train_loop(model, critic1, critic2, num_epochs, batch_size,
         in_stage2 = checkpoint["in_stage2"]
 
         if in_stage2:
-            head_groups, bert_groups = get_stage2_params(model, lr_head, lr_bert)
+            head_groups, bert_groups = get_stage2_params(
+                model, lr_head, lr_bert
+            )
             optimizer = torch.optim.AdamW(head_groups + bert_groups)
-            for g in optimizer.param_groups:
-                g["base_lr"] = g["lr"]
 
         else:
             stage1_parameter = get_stage1_params(model, lr_head)
             optimizer = torch.optim.AdamW(stage1_parameter)
 
-        try:
-            optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
-        except ValueError as e:
-            print(f"optimizer state not loaded")
+        optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
 
         for g in optimizer.param_groups:
             g["base_lr"] = g["lr"]
 
+        critic_optimizer.load_state_dict(checkpoint["critic_optimizer_state_dict"])
+        
         if amp_dtype == torch.float16 and "scaler_state_dict" in checkpoint:
             scaler.load_state_dict(checkpoint["scaler_state_dict"])
 
@@ -124,12 +123,19 @@ def train_loop(model, critic1, critic2, num_epochs, batch_size,
                 print("\nStage 2 of training start: unfreeze bert models")
                 
                 head_groups, bert_groups = get_stage2_params(model, lr_head, lr_bert)
-                optimizer.add_param_group(bert_groups)
                 # optimizer = torch.optim.AdamW(head_groups + bert_groups)
                 for g in optimizer.param_groups:
-                    g["base_lr"] = g["lr"]
+                    if g["group_type"] == "head":
+                        g["base_lr"] = lr_head
+
+                for g in bert_groups:
+                    g["base_lr"] = lr_bert
+                    optimizer.add_param_group(g)
                 
                 in_stage2= True
+
+            current_base_lr_head = lr_head
+            current_base_lr_bert = 0.0
 
             scale_factor_head = 1.0
             scale_factor_bert = 1.0
@@ -158,7 +164,7 @@ def train_loop(model, critic1, critic2, num_epochs, batch_size,
             lambda2 = lambda_anneling(global_step, total_steps, lambda_max=lambda2_max)
 
 
-            with torch.cuda.amp.autocast(enabled=torch.cuda.is_available()):
+            with torch.autocast(device_type=device.type, dtype=amp_dtype,enabled=use_amp):
                 
                 logits, mu_mrna, logvar_mrna, mu_mir, logvar_mir, p_mrna, p_mir, h_mrna, h_mir = model(
                     mirna_ids=batch["mirna_ids"],
@@ -232,10 +238,7 @@ def train_loop(model, critic1, critic2, num_epochs, batch_size,
 
             global_step += 1
 
-        avg_train_loss = train_loss / len(train_loader)
-        avg_cl_loss = running_cl / len(train_loader)
-        avg_running_mrna_kl = running_mrna_kl / len(train_loader)
-        avg_running_mirna_kl = running_mirna_kl / len(train_loader)
+        avg_train_loss = train_loss / total_samples
         train_accuracy = train_correct / total_samples
 
         val_metrics, *_ = evaluate(
@@ -243,7 +246,12 @@ def train_loop(model, critic1, critic2, num_epochs, batch_size,
             val_criterion, batch_size, gamma,
             beta1=1.0, beta2=1.0)
 
+        if val_metrics["loss"] < best_val_loss:
+            best_val_loss = val_metrics["loss"]
+            early_stopping_counter = 0
 
+            torch.save(model.state_dict(), os.path.join(log_file_path, "best_epitar_model.pt"))
+        
         checkpoint = {
             "epoch": epoch,
             "global_step": global_step,
@@ -254,27 +262,21 @@ def train_loop(model, critic1, critic2, num_epochs, batch_size,
             "critic_optimizer_state_dict": critic_optimizer.state_dict(),
             "best_val_loss": best_val_loss,
             "early_stopping_counter": early_stopping_counter,
-            "in_stage2": in_stage2,
+            "in_stage2": in_stage2
         }
 
-        if amp_dtype == torch.float16:
+        if scaler.is_enabled():
             checkpoint["scaler_state_dict"] = scaler.state_dict()
 
         torch.save(checkpoint, checkpoint_path)
 
         print(
             f"\n Epoch {epoch + 1}/{num_epochs} Finished:"
-            f"\n Train -> Loss: {avg_train_loss:.4f} | Acc: {train_accuracy:.4f} | Focal: {avg_cl_loss:.4f} | KL: {avg_cl_loss:.4f}"
+            f"\n Train -> Loss: {avg_train_loss:.4f} | Acc: {train_accuracy:.4f} "
             f"\n Val -> Loss: {val_metrics['loss']:.4f} | Acc: {val_metrics['accuracy']:.4f} |"
             f"\n AUC: {val_metrics['auc']:.4f} | AUPR: {val_metrics['aupr']:.4f}"
         )
 
-        if val_metrics["loss"] < best_val_loss:
-            best_val_loss = val_metrics["loss"]
-            early_stopping_counter = 0
-            torch.save(model.state_dict(), os.path.join(log_file_path, "best_epitar_model.pt"))
-        else:
-            early_stopping_counter += 1
 
         if early_stopping_counter >= patience:
             print("\nNo improvement. [early stopping] training stopped")

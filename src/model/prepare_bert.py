@@ -8,7 +8,7 @@ class Prepare:
       self.target_module = target_module
 
       self.model_path = model_path or "buetnlpbio/birna-bert"
-      self.tokenizer_path = tokenizer_path or "buetnlpbio/birna-bert"
+      self.tokenizer_path = tokenizer_path or "buetnlpbio/birna-tokenizer"
 
   def load_BERT(self):
       config = BertConfig.from_pretrained(self.model_path)

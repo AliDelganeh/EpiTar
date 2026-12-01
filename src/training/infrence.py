@@ -18,7 +18,7 @@ def evaluate(model, val_loader, device, criterion, batch_size, gamma=None, beta1
             if isinstance(v, torch.Tensor):
                 batch[k] = v.to(device)
 
-        with torch.cuda.amp.autocast(device_type="cuda", dtype=amp_dtype, enabled=(device.type == "cuda")):
+        with torch.autocast(device_type=device.type, dtype=amp_dtype,enabled=use_amp):
             logits, mu1, logvar1, mu2, logvar2, *_= model(
                 mirna_ids=batch["mirna_ids"],
                 mrna_ids=batch["mrna_ids"],
@@ -72,7 +72,7 @@ def test(model, test_dataloader, device, criterion, batch_size, gamma=None, beta
             if isinstance(v, torch.Tensor):
                 batch[k] = v.to(device)
         
-        with torch.cuda.amp.autocast(device_type="cuda", dtype=amp_dtype, enabled=(device.type == "cuda")):
+        with torch.autocast(device_type=device.type, dtype=amp_dtype,enabled=use_amp):
             logits, mu1, logvar1, mu2, logvar2, *_= model(
                 mirna_ids=batch["mirna_ids"],
                 mrna_ids=batch["mrna_ids"],

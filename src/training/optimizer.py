@@ -81,6 +81,6 @@ def get_stage2_params(model, lr_head, lr_bert, weight_decay=0.05, deacy_rate=0.8
 
             w = 0.0 if any(nd in name for nd in no_decay_keywords) else weight_decay
 
-            grouped_parameters ={"params": [parameters], "weight_decay": w, "lr":lr, "base_lr": lr, "grouped_type" :"bert"}
+            grouped_parameters ={"params": [parameters], "weight_decay": w, "lr":lr, "base_lr": lr, "group_type" :"bert"}
             optimizer_bert_parameters.append(grouped_parameters)
     return optimizer_header_parameters, optimizer_bert_parameters

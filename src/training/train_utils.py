@@ -4,7 +4,6 @@ from sklearn.metrics import (
     f1_score, roc_auc_score, average_precision_score
 )
 
-
 def get_cos_lr(step, warmup_step, total_step, base_lr, min_lr=0.0):
     
     if step < warmup_step:
@@ -43,4 +42,3 @@ def compute_metrics(all_preds, all_probs, all_labels):
         "aupr": average_precision_score(all_labels, all_probs) if len(set(all_labels)) > 1 else 0.0,
     }
     return metrics
-

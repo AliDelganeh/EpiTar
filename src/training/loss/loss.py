@@ -19,7 +19,7 @@ class MultiTaskLoss(nn.Module):
         self.use_focal = use_focal
         self.use_jsd = use_jsd
 
-        self.register_buffer("alpha_weight", torch.tensor(["w_pos", "w_neg"]))
+        self.register_buffer("alpha_weight", torch.tensor([w_pos, w_neg]))
 
     def _compute_jsd(self, h_pooled, z_pooled, critic):
         """

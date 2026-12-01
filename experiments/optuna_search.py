@@ -94,6 +94,10 @@ def create_obj(df, seed, name, batch_size):
                 critic1.train()
                 critic2.train()
 
+                train_correct = 0
+                train_total = 0
+                train_loss = 0.0
+
 
                 if epoch == stage1_epoches:
                     print("\nStage 2 of training start: unfreeze bert models")
@@ -214,10 +218,14 @@ def create_obj(df, seed, name, batch_size):
 
 
                     labels = batch["label"].squeeze(-1).long()
-                    pred = (torch.sigmoid(logits.squeeze(-1)) > 0.5).long()
+                    probs = (torch.sigmoid(logits.squeeze(-1)) > 0.5).long()
+                    pred = torch.argmax(logits, dim=1)
                     train_correct += (pred == labels).sum().item()
+                    train_acc = train_correct / labels.size(0)
                     train_loss += loss.item() * accumulation_steps
                     progressbar.set_postfix({"loss": f"{train_loss:.3f}"})
+                    
+                    
 
                     global_step += 1
 

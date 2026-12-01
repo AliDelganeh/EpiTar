@@ -34,7 +34,7 @@ class BioDataset(Dataset):
 
         mrna_raw_list =  dataset["Target Site"].astype(str).tolist()
         mrna_formated_list = [" ".join(list(seq.strip())) for seq in mrna_raw_list]
-        max_length_mrna = max(map(lambda x: len(x), mrna_formated_list))
+        max_len_mrna = max(map(lambda x: len(x), mrna_formated_list))
         
         self.mrna_encodings = mrna_tokenizer(
             mrna_formated_list,

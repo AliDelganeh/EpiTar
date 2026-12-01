@@ -39,7 +39,7 @@ class Prepare:
           lora_dropout=0.1,
           bias="none",
           task_type=TaskType.FEATURE_EXTRACTION,
-          target_module=self.target_module
+          target_modules=self.target_module
           )
 
       return get_peft_model(model, config)

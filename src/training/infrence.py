@@ -11,8 +11,9 @@ def evaluate(model, val_loader, device, criterion, batch_size, gamma=None, beta1
     model.eval()
     all_probs, all_labels, all_preds = [], [], []
     total_loss = 0.0
+    use_amp = device.type == "cuda"
     amp_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
-
+   
     for batch in val_loader:
         for k, v in batch.items():
             if isinstance(v, torch.Tensor):
@@ -65,6 +66,8 @@ def test(model, test_dataloader, device, criterion, batch_size, gamma=None, beta
 
     all_probs, all_labels, all_preds, all_logits = [], [], [], []
     total_loss = 0.0
+    
+    use_amp = device.type == "cuda"
     amp_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
 
     for batch in test_dataloader:

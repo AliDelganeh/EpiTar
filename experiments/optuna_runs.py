@@ -12,8 +12,9 @@ from optuna.visualization import (
      plot_slice)
 
 
-project = Path("/content/EpiTar")
+project = Path("/content/Epitar")
 config_path = project/ "configs" / "dataset_config.json"
+
 with open(config_path, "r", encoding="utf-8") as f:
     dataset_config = json.load(f)
 

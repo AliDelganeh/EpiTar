@@ -10,7 +10,6 @@ class Prepare:
       self.model_path = model_path or "buetnlpbio/birna-bert"
       self.tokenizer_path = tokenizer_path or "buetnlpbio/birna-bert"
 
-  @classmethod
   def load_BERT(self):
       config = BertConfig.from_pretrained(self.model_path)
       model = AutoModelForMaskedLM.from_pretrained(
@@ -18,7 +17,7 @@ class Prepare:
           config=config,
           trust_remote_code=True
           )
-      model.cls = torch.nn.Identify()
+      model.cls = torch.nn.Identity()
       return model
 
   def prepare_tokenizer(self):

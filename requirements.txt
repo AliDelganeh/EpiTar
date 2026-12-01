@@ -1,0 +1,13 @@
+optuna
+torch
+transformers
+peft
+accelerate
+numpy==2.4.6
+pandas==2.2.3
+scikit_learn ==1.6.1
+matplotlib==3.10.0
+seaborn==0.13.2
+captum
+tqdm==4.67.3
+pinguouin==0.7.0

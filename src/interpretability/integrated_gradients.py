@@ -1,6 +1,6 @@
 import torch
 from captum.attr import LayerIntegratedGradients
-from wrapper import EpiTarWraper
+from src.interpretability.wrapper import EpiTarWraper
 import numpy as np
 import os
 import time

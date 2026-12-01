@@ -34,7 +34,10 @@ class BioDataset(Dataset):
 
         mrna_raw_list =  dataset["Target Site"].astype(str).tolist()
         mrna_formated_list = [" ".join(list(seq.strip())) for seq in mrna_raw_list]
-        max_len_mrna = max(map(lambda x: len(x), mrna_formated_list))
+        
+        raw_epivec = self.dataset["epivec"].tolist()
+        max_epivec_len = max(len(v) for v in raw_epivec)
+        max_len_mrna = max_epivec_len + 2
         
         self.mrna_encodings = mrna_tokenizer(
             mrna_formated_list,
@@ -44,9 +47,9 @@ class BioDataset(Dataset):
             return_attention_mask=True,
             return_tensors="pt")
         
-        mirna_raw_list = dataset["miRNA Seq (3'-->5')"].astype(str).tolist()
-        mirna_formated_list = [" ".join(list(seq.strip())) for seq in mirna_raw_list]
-        max_len_mirna = max(map(lambda x: len(x), mirna_formated_list))
+        mirna_raw_list = self.dataset["miRNA Seq (3'-->5')"].astype(str).tolist()
+        mirna_formated_list = [" ".join(list(seq.strip().upper())) for seq in mirna_raw_list]
+        max_len_mirna = max(len(seq) for seq in mirna_raw_list) + 2
 
         self.mrna_raw_list = mrna_raw_list
         self.mirna_raw_list = mirna_raw_list
@@ -59,8 +62,8 @@ class BioDataset(Dataset):
             return_attention_mask=True,
             return_tensors="pt",
         )
-        raw_epivec = dataset["epivec"].tolist()
-        max_len_epivec = max(map(lambda x: len(x), raw_epivec))
+        
+        raw_epivec = self.dataset["epivec"].tolist()
         self.epivec = process_epivec_for_cls_sep(raw_epivec, target_len=max_len_epivec)
 
     def __len__(self):

@@ -255,5 +255,5 @@ def create_obj(df, seed, name, batch_size):
 
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
-        return objective
+    return objective
     

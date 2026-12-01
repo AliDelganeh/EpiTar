@@ -4,6 +4,15 @@ from sklearn.model_selection import (GroupShuffleSplit, train_test_split)
 from torch.utils.data import DataLoader
 from src.data.dataclass import BioDataset
 
+def parse_epivec(x):
+    if isinstance(x, str):
+        x = x.strip()
+        if x.startswith("[") and "," not in x:
+            return np.fromstring(x.strip("[]"), sep=" ", dtype=np.float32)
+
+        return np.asarray( ast.literal_eval(x), dtype=np.float32)
+    return np.asarray(x, dtype=np.float32)
+
 def build_data(mrna_tokenizer, mirna_tokenizer, split_type=None, df=None, 
                 train_df=None, val_df=None, test_df=None, seed=None, batch_size=None,
                 for_optuna=False, split_data=True, for_ig=False):

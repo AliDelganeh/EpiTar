@@ -1,5 +1,4 @@
 
-from torch.cuda.amp import autocast, GradScaler
 from tqdm import tqdm
 import os
 import torch
@@ -33,13 +32,15 @@ def evaluate(model, val_loader, device, criterion, batch_size, gamma=None, beta1
                 logits, batch["label"],
                 mu1=mu1, logvar1=logvar1,
                 mu2=mu2, logvar2=logvar2, 
-                gamma=gamma, batchsize=batch_size,
+                gamma=gamma, 
                 beta1=beta1, beta2=beta2,
                 mask1=batch["mrna_attention_mask"],
                 mask2=batch["mirna_attention_mask"]
                 )
-
-        total_loss += loss.item()
+            
+       
+        total_sampels = batch["label"].size(0)
+        total_loss += loss.item() 
         probs = torch.sigmoid(logits.squeeze(-1).float()).cpu().view(-1)
         preds = (probs > 0.5).long()
         labels = batch["label"].cpu().view(-1)
@@ -48,7 +49,7 @@ def evaluate(model, val_loader, device, criterion, batch_size, gamma=None, beta1
         all_labels.extend(labels.numpy().tolist())
         all_preds.extend(preds.numpy().tolist())
 
-    avg_loss = total_loss / len(val_loader)
+    avg_loss = total_loss / total_sampels
 
     val_matrics = compute_metrics(all_preds, all_probs, all_labels)
     val_matrics["loss"] = avg_loss
@@ -89,12 +90,13 @@ def test(model, test_dataloader, device, criterion, batch_size, gamma=None, beta
                 logits, batch["label"],
                 mu1=mu1, logvar1=logvar1,
                 mu2=mu2, logvar2=logvar2, 
-                gamma=gamma, batchsize=batch_size,
+                gamma=gamma,
                 beta1=beta1, beta2=beta2,
                 mask1=batch["mrna_attention_mask"],
                 mask2=batch["mirna_attention_mask"]
                 )
 
+        total_sampels = batch["label"].size(0)
         total_loss += loss.item()
         probs = torch.sigmoid(logits.squeeze(-1).float()).cpu().view(-1)
         preds = (probs > 0.5).long()
@@ -104,7 +106,7 @@ def test(model, test_dataloader, device, criterion, batch_size, gamma=None, beta
         all_labels.extend(labels.numpy().tolist())
         all_preds.extend(preds.numpy().tolist())
     
-    total_sampels = batch["label"].size(0)
+    
     avg_loss = total_loss / max(1, total_sampels)
 
     test_metrics = compute_metrics(all_preds, all_probs, all_labels)

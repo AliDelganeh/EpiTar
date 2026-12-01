@@ -57,7 +57,7 @@ class MultiTaskLoss(nn.Module):
         return kl
 
     def _compute_binary_cross_entropy(self, logits, labels):
-        binary_loss = F.binary_cross_entroupy_with_losits(logits.squeeze(-1), 
+        binary_loss = F.binary_cross_entropy_with_logits(logits.squeeze(-1), 
                                                           labels.float().squeeze(-1))
 
         return binary_loss.mean()

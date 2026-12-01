@@ -6,9 +6,8 @@ import pandas as pd
 from src.model.prepare_bert import Prepare
 from src.model.epitar_model import EpiTarModel
 
-from training.train_loop import train_loop
-from val_loop import test
-from loss.loss import MultiTaskLoss
+from src.training.train_loop import train_loop
+from src.training.infrence import test
 from src.training.loss.loss import MultiTaskLoss
 from src.training.loss.JSD_critic import JSDCritic
 from src.data.dataloader import build_data

@@ -1,4 +1,5 @@
 import gc
+import optuna
 from pathlib import Path
 import pandas as pd
 import torch
@@ -8,7 +9,7 @@ import time
 
 from src.model.epitar_model import EpiTarModel
 from src.training.optimizer import get_stage1_params, get_stage2_params
-from src.training.val_loop import evaluate
+from src.training.infrence import evaluate
 from src.training.loss.loss import MultiTaskLoss
 from src.training.loss.JSD_critic import JSDCritic
 from src.training.train_utils import beta_anneling, lambda_anneling, get_cos_lr

@@ -1,10 +1,10 @@
 import torch
 import torch.nn as nn
-from model.prepare_bert import Prepare
-from model.film import FiLM
-from model.cross_attention import TransformerBlock
-from model.attention_pooling import AttentionPooling
-from model.vib import VIB
+
+from src.model.film import FiLM
+from src.model.cross_attention import TransformerBlock
+from src.model.attention_pooling import AttentionPooling
+from src.model.vib import VIB
 
 class EpiTarModel(nn.Module):
     def __init__(self, mrna_encoder, mirna_encoder, h_dim_mrna, h_dim_mirna, latent_dim):

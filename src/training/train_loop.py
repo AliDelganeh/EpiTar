@@ -6,7 +6,7 @@ from tqdm import tqdm
 from src.training.train_utils import beta_anneling, lambda_anneling, get_cos_lr
 from src.training.loss.loss import MultiTaskLoss
 from src.training.optimizer import get_stage1_params, get_stage2_params
-from src.training.validation_loop import evaluate
+from src.training.infrence import evaluate
 
 
 def train_loop(model, critic1, critic2, num_epochs, batch_size,

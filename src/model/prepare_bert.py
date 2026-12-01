@@ -1,6 +1,6 @@
 import torch
 from transformers import AutoModelForMaskedLM, AutoTokenizer
-from transformers.models.bert.configuration import BertConfig
+from transformers.models.bert.configuration_bert import BertConfig
 from peft import get_peft_model, LoraConfig, TaskType
 
 class Prepare:
@@ -18,7 +18,7 @@ class Prepare:
   @classmethod
   def load_BERT(self):
       config = BertConfig.from_pretrained(self.model_path)
-      model = AutoModelFromMaskedLM.from_pretrained(
+      model = AutoModelForMaskedLM.from_pretrained(
         self.model_path,
         config=config,
         trust_remote_code=True

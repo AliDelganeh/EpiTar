@@ -10,7 +10,7 @@ class FiLM(nn.Module):
         Out: tensor(batch, seq_len, mlp_hidden=128, h_dim=768)
     """
 
-    def __init__(self, feature_dim, mlp_hidden):
+    def __init__(self, feature_dim, mlp_hidden=256):
         super().__init__()
 
         self.mlp = nn.Sequential(
@@ -18,18 +18,8 @@ class FiLM(nn.Module):
             nn.ReLU(),
             nn.Linear(mlp_hidden, mlp_hidden),
             nn.ReLU(),
-            nn.Linear(mlp_hidden, 2 * h_dim) # output is gamma + beta
+            nn.Linear(mlp_hidden, 2 * feature_dim) # output is gamma + beta
         )
-
-        def _initialize_weights(self):
-            for name, module in self.mlp.named_modules():
-                if isinstance(module, nn.Linear):
-                    nn.init.xavier_uniform_(parameter.weight):
-                    if module.bias is not None:
-                        nn.init.zeros(module.bias)
-
-        self._initialize_weight()
-
 
     def forward(self, x, epivec):
         """

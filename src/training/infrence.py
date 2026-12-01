@@ -4,8 +4,7 @@ from tqdm import tqdm
 import os
 import torch
 
-from training.train_utils import compute_metrics
-
+from src.training.train_utils import compute_metrics
 
 @torch.no_grad()
 def evaluate(model, val_loader, device, criterion, batch_size, gamma=None, beta1=1.0, beta2=1.0):

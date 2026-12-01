@@ -1,5 +1,6 @@
 
 import torch.nn as nn
+
 def prepare_weight_decay(module:nn.Module, weight_decay=0.05, lr=None):
     """
     this function prepares the parameters of a given module for optimization, applying weight decay to all parameters except
@@ -24,9 +25,9 @@ def get_stage1_params(model, lr_head, lr_bert=None, weight_decay=0.05):
     """
     optimizer_grouped_parameters = []
 
-    for encoder in [model.mrna_encdoer, model.mirna_encoder]:
-        for parameters in encoder.parameters():
-            parameters.requires_grad = False
+    for encoder in [model.mrna_encoder, model.mirna_encoder]:
+        for param in encoder.parameters():
+            param.requires_grad = False
 
     modules = ["film", "mirna_vib", "mrna_vib", "mlp", "mrna_attention", "mirna_attention", "pooling", "layernorm1", "Linear1"]
     for module in modules:
@@ -40,7 +41,7 @@ def get_stage1_params(model, lr_head, lr_bert=None, weight_decay=0.05):
 def get_stage2_params(model, lr_head, lr_bert, weight_decay=0.05, deacy_rate=0.8):
 
     """
-    unfreeze the last 7 layers of BERT encoders and apply LLRD
+    unfreeze the last 6 layers of BERT encoders and apply LLRD
     """
     no_decay_keywords = ["bias", "layernorm", "layer_norm", "rmsnorm"]
     optimizer_header_parameters = []
@@ -59,16 +60,16 @@ def get_stage2_params(model, lr_head, lr_bert, weight_decay=0.05, deacy_rate=0.8
         for parameters in encoder.parameters():
             parameters.requires_grad = True
 
-        num_layers = encoder.config["num_hidden_layers"]
+        num_layers = encoder.config.num_hidden_layers
 
-        for name, param in encoder.named_parameters():
+        for name, parameters in encoder.named_parameters():
             if any(k in name for k in ["classifier", "pooler"]):
                 lr = lr_bert
 
             elif "encoder.layer" in name:
                 current_layer = int(name.split("encoder.layer.")[1].split(".")[0])
 
-                if current_layer < num_layers - 5:
+                if current_layer < num_layers - 6:
                     parameters.requires_grad = False
                     continue
                 else:
@@ -83,5 +84,3 @@ def get_stage2_params(model, lr_head, lr_bert, weight_decay=0.05, deacy_rate=0.8
             grouped_parameters ={"params": [parameters], "weight_decay": w, "lr":lr, "base_lr": lr, "grouped_type" :"bert"}
             optimizer_bert_parameters.append(grouped_parameters)
     return optimizer_header_parameters, optimizer_bert_parameters
-
-

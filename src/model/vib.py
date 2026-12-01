@@ -6,9 +6,9 @@ class VIB(nn.Module):
         super().__init__()
 
         if input_dim == None:
-            input_dim = 768,
+            input_dim = 768
         if latent_dim == None:
-            latent_dim == 64
+            latent_dim = 64
 
         self.fc_mu = nn.Linear(input_dim, latent_dim)
         self.fc_logvar = nn.Linear(input_dim, latent_dim)
@@ -32,13 +32,13 @@ class VIB(nn.Module):
         eps = torch.randn_like(std)
         return mu + eps * std
 
-    def forward(self, x, determinestic):
+    def forward(self, x):
         mu = torch.clamp(self.fc_mu(x), min = -10.0, max = +10.0)
         logvar = torch.clamp(self.fc_logvar(x), min = -30.0, max = +30.0)
 
         if self.training:
             z = self.reparameterize(mu, logvar)
-        elif (not self.training) or determinestic:
+        else:
             z = mu
 
         return z, mu, logvar

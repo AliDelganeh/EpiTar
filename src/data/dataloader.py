@@ -2,7 +2,7 @@ import ast
 import numpy as np
 from sklearn.model_selection import (GroupShuffleSplit, train_test_split)
 from torch.utils.data import DataLoader
-from dataclass import BioDataset
+from src.data.dataclass import BioDataset
 
 def build_data(mrna_tokenizer, mirna_tokenizer, split_type=None, df=None, 
                 train_df=None, val_df=None, test_df=None, seed=None, batch_size=None,

@@ -47,6 +47,9 @@ class BioDataset(Dataset):
         mirna_raw_list = dataset["miRNA Seq (3'-->5')"].astype(str).tolist()
         mirna_formated_list = [" ".join(list(seq.strip())) for seq in mirna_raw_list]
         max_len_mirna = max(map(lambda x: len(x), mirna_formated_list))
+
+        self.mrna_raw_list = mrna_raw_list
+        self.mirna_raw_list = mirna_raw_list
         
         self.mirna_encodings = mirna_tokenizer(
             mirna_formated_list,

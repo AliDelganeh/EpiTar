@@ -38,7 +38,7 @@ def create_obj(df, seed, name, batch_size):
 
         else:
             use_focal=False
-            gamma, w_neg, w_pos = None, None, None
+            gamma, w_neg, w_pos = None, 0.5, 0.5
         
         criterion = MultiTaskLoss(use_focal=use_focal, use_jsd=True, w_neg=w_neg, w_pos=w_pos).to(device)
         val_criterion = MultiTaskLoss(use_focal=use_focal, use_jsd=False, w_neg=w_neg, w_pos=w_pos).to(device)
@@ -255,4 +255,5 @@ def create_obj(df, seed, name, batch_size):
 
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
+    return objective
     

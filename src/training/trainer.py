@@ -84,7 +84,7 @@ def run_experiment(
     else:
         use_focal=False
 
-        gamma, w_neg, w_pos = None, None, None
+        gamma, w_neg, w_pos = None, 0.5, 0.5
 
     val_criterion = MultiTaskLoss(use_focal=use_focal, use_jsd=False, w_neg=w_neg, w_pos=w_pos).to(device)
     

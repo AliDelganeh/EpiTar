@@ -35,7 +35,7 @@ class BioDataset(Dataset):
         mrna_raw_list =  dataset["Target Site"].astype(str).tolist()
         mrna_formated_list = [" ".join(list(seq.strip())) for seq in mrna_raw_list]
         
-        raw_epivec = self.dataset["epivec"].tolist()
+        raw_epivec = dataset["epivec"].tolist()
         max_epivec_len = max(len(v) for v in raw_epivec)
         max_len_mrna = max_epivec_len + 2
         
@@ -47,7 +47,7 @@ class BioDataset(Dataset):
             return_attention_mask=True,
             return_tensors="pt")
         
-        mirna_raw_list = self.dataset["miRNA Seq (3'-->5')"].astype(str).tolist()
+        mirna_raw_list = dataset["miRNA Seq (3'-->5')"].astype(str).tolist()
         mirna_formated_list = [" ".join(list(seq.strip().upper())) for seq in mirna_raw_list]
         max_len_mirna = max(len(seq) for seq in mirna_raw_list) + 2
 
@@ -63,7 +63,6 @@ class BioDataset(Dataset):
             return_tensors="pt",
         )
         
-        raw_epivec = dataset["epivec"].tolist()
         self.epivec = process_epivec_for_cls_sep(raw_epivec, target_len=max_len_epivec)
 
     def __len__(self):

@@ -1,0 +1,15 @@
+
+{
+    "datasets": {
+        "epitar": "data/processed/epitar.csv",
+        "miraw": "data/processed/miraw.csv",
+        "mirawln": "data/processed/mirawln.csv",
+        "deepmirtar": "data/processed/deepmirtar.csv",
+        "deepmirtarln": "data/processed/deepmirtarln.csv"
+    },
+    
+    "selected_dataset": "miraw",
+
+    "batch_size" : 32
+
+}

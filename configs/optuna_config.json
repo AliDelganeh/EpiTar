@@ -1,0 +1,14 @@
+{
+    "study_name": "optuna_epitar",
+    "storage":"result/optuna_result/",
+    "seed":1379,
+    "n_trails": 15,
+    "direction": "maximize",
+    "sampler":"TPESampler(seed=42)",
+    "pruner": {
+        "name": "MedianPruner",
+        "n_startup_trials": 5,
+        "n_warmup_steps": 3,
+        "interval_steps": 1}
+
+}

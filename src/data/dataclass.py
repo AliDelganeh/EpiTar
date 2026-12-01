@@ -18,11 +18,11 @@ def process_epivec_for_cls_sep(epivec_list, target_len):
     for vec in epivec_list:
         vec = list(vec)
         if len(vec) < target_len:
-          vec = vec + [0.0] * (target_len - len(vec))
-          processed.append([0.0] + vec + [0.0])
-          return torch.tensor(processed, dtype=torch.float32)
-    return processed
-
+            vec = vec + [0.0] * (target_len - len(vec))
+        else:
+            vec = vec[:target_len]
+        processed.append([0.0] + vec + [0.0])
+    return torch.tensor(processed, dtype=torch.float32)
 
 class BioDataset(Dataset):
     def __init__(self, dataset, mrna_tokenizer, mirna_tokenizer):

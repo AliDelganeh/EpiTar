@@ -1,5 +1,15 @@
 import torch
+import numpy as np 
 from torch.utils.data import Dataset
+
+def parse_epivec(x):
+    if isinstance(x, str):
+        x = x.strip()
+        if x.startswith("[") and "," not in x:
+            return np.fromstring(x.strip("[]"), sep=" ", dtype=np.float32)
+
+        return np.asarray( ast.literal_eval(x), dtype=np.float32)
+    return np.asarray(x, dtype=np.float32)
 
 def process_epivec_for_cls_sep(epivec_list, target_len):
     """

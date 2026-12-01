@@ -7,13 +7,8 @@ class Prepare:
   def __init__(self, target_module, model_path=None, tokenizer_path=None):
       self.target_module = target_module
 
-      self.model_path= model_path
-      if self.model_path == None:
-          model_path = "buetnlpbio/birna-bert"
-
-      self.tokenizer_path= model_path
-      if self.tokenizer_path == None:
-          tokenizer_path = "buetnlpbio/birna-bert"
+      self.model_path = model_path or "buetnlpbio/birna-bert"
+      self.tokenizer_path = tokenizer_path or "buetnlpbio/birna-bert"
 
   @classmethod
   def load_BERT(self):

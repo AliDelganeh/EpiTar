@@ -13,8 +13,7 @@ from optuna.visualization import (
 
 
 project = Path("/content/Epitar")
-config_path = project/ "configs" / "dataset_configs.json"
-
+config_path = project/ "configs" / "dataset_config.json"
 with open(config_path, "r", encoding="utf-8") as f:
     dataset_config = json.load(f)
 

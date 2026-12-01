@@ -79,7 +79,7 @@ def create_obj(df, seed, name, batch_size):
         use_amp = device.type == "cuda"
         scaler = torch.amp.GradScaler("cuda", enabled=use_amp and amp_dtype == torch.float16) 
        
-        stage1_parameter = get_stage1_params(model, lr=lr_head)
+        stage1_parameter = get_stage1_params(model, lr_head=lr_head)
         optimizer = torch.optim.AdamW(stage1_parameter)
         for g in optimizer.param_groups:
             g["base_lr"] = g["lr"]

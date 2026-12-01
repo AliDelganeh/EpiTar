@@ -23,8 +23,7 @@ def build_data(mrna_tokenizer, mirna_tokenizer, split_type=None, df=None,
             raise ValueError("df not provided")
         
         df = df.copy()
-        df['epivec'] = df['epivec'].apply(lambda x: ast.literal_eval(x) if isinstance(x, str) else x)
-
+        df["epivec"] = df["epivec"].apply(parse_epivec)
         if split_type == "random_split":
             train_df, val_test_df = train_test_split(
                 df, test_size=0.3, random_state=seed, stratify=df["label"]
@@ -76,7 +75,7 @@ def build_data(mrna_tokenizer, mirna_tokenizer, split_type=None, df=None,
     else:
         if for_ig:
             df = df.copy()
-            df['epivec'] = df['epivec'].apply(lambda x: ast.literal_eval(x) if isinstance(x, str) else x)
+            df["epivec"] = df["epivec"].apply(parse_epivec)
             test_dataset = BioDataset(df, mrna_tokenizer, mirna_tokenizer)
             test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False, num_workers=2, pin_memory=True)
             return test_loader
@@ -90,7 +89,7 @@ def build_data(mrna_tokenizer, mirna_tokenizer, split_type=None, df=None,
             test_df = test_df.copy()
 
             for df in [train_df, val_df, test_df]:
-                df['epivec'] = df['epivec'].apply(lambda x: ast.literal_eval(x) if isinstance(x, str) else x)
+                df["epivec"] = df["epivec"].apply(parse_epivec)
 
 
     train_dataset = BioDataset(train_df, mrna_tokenizer, mirna_tokenizer)

@@ -63,7 +63,7 @@ class BioDataset(Dataset):
             return_tensors="pt",
         )
         
-        raw_epivec = self.dataset["epivec"].tolist()
+        raw_epivec = dataset["epivec"].tolist()
         self.epivec = process_epivec_for_cls_sep(raw_epivec, target_len=max_len_epivec)
 
     def __len__(self):

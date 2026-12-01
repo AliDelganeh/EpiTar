@@ -85,7 +85,7 @@ class MultiTaskLoss(nn.Module):
                  lambda1=0.0, lambda2=0.0, z1_pooled=None, h1_pooled=None, z2_pooled=None, h2_pooled=None,
                  mask1=None, mask2=None, critic1=None, critic2=None):
        
-        if self.use_folcal:
+        if self.use_focal:
             cl_loss = self._compute_focal_loss(logits, labels, gamma)
         else:
             cl_loss = self._compute_binary_cross_entropy(logits, labels)

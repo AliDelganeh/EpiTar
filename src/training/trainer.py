@@ -43,7 +43,7 @@ def run_experiment(
     mrna_tokenizer= mrna_bert.prepare_tokenizer()
     mirna_tokenizer= mirna_bert.prepare_tokenizer()
 
-    model = EpiTarModel(mrna_encoder=mrna_encoder, mirna_encoder=mirna_encoder, latent_dim=latent_dim).to(device)
+    model = EpiTarModel(mrna_encoder=mrna_encoder, mirna_encoder=mirna_encoder, h_dim_mrna=756, h_dim_mirna=756, latent_dim=latent_dim).to(device)
 
     critic1 = JSDCritic(dim_x=latent_dim, dim_y=768).to(device)
     critic2 = JSDCritic(dim_x=latent_dim, dim_y=768).to(device)

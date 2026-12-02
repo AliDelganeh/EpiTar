@@ -34,24 +34,6 @@ def run_experiment(
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-    if split:
-        df = pd.read_csv(df_path)
-        
-        train_loader, val_loader, test_loader = build_data(
-            mrna_tokenizer=mrna_tokenizer, mirna_tokenizer=mirna_tokenizer, split_type="random_split",
-            df=df, seed=seed, batch_size=batch_size, for_optuna=False, split_data=True)
-
-    else:
-        train_df = pd.read_csv(train_path)
-        val_df = pd.read_csv(val_path)
-        test_df = pd.read_csv(test_path)
-        
-        train_loader, val_loader, test_loader = build_data(
-            mrna_tokenizer=mrna_tokenizer, mirna_tokenizer=mirna_tokenizer,
-            train_df=train_df, val_df=val_df, test_df=test_df, seed=seed, 
-            batch_size=batch_size, for_optuna=False, split_data=False)
-
-
     #build model
     mrna_bert = Prepare(target_module = ['wo', 'gated_layers', 'Wqkv'])
     mirna_bert = Prepare(target_module = ['wo', 'gated_layers', 'Wqkv'])
@@ -69,6 +51,23 @@ def run_experiment(
     run_log_dir = os.path.join(save_dir, f"seed_{seed}")
     os.makedirs(run_log_dir, exist_ok=True)
     run_checkpoint = os.path.join(run_log_dir, "training_checkpoint.pt")
+
+    if split:
+        df = pd.read_csv(df_path)
+        
+        train_loader, val_loader, test_loader = build_data(
+            mrna_tokenizer=mrna_tokenizer, mirna_tokenizer=mirna_tokenizer, split_type="random_split",
+            df=df, seed=seed, batch_size=batch_size, for_optuna=False, split_data=True)
+
+    else:
+        train_df = pd.read_csv(train_path)
+        val_df = pd.read_csv(val_path)
+        test_df = pd.read_csv(test_path)
+        
+        train_loader, val_loader, test_loader = build_data(
+            mrna_tokenizer=mrna_tokenizer, mirna_tokenizer=mirna_tokenizer,
+            train_df=train_df, val_df=val_df, test_df=test_df, seed=seed, 
+            batch_size=batch_size, for_optuna=False, split_data=False)
 
     if dataset_name == "epitar":
         use_focal = True

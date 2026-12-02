@@ -52,7 +52,7 @@ def train_loop(model, critic1, critic2, num_epochs, batch_size,
     early_stopping_counter = 0
     in_stage2 = False
 
-    stage1_parameter = get_stage1_params(model, lr=lr_head)
+    stage1_parameter = get_stage1_params(model, lr_head=lr_head)
     optimizer = torch.optim.AdamW(stage1_parameter)
     for g in optimizer.param_groups:
         g["base_lr"] = g["lr"]

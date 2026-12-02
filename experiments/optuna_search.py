@@ -52,7 +52,7 @@ def create_obj(df, seed, name, batch_size):
         mrna_tokenizer= mrna_bert.prepare_tokenizer()
         mirna_tokenizer= mirna_bert.prepare_tokenizer()
 
-        train_loader, val_loader = build_data(mrna_tokenizer=mrna_tokenizer, mirna_tokenizer=mirna_tokenizer, split_type="random_split",
+        train_loader, val_loader = build_data(mrna_tokenizer=mrna_tokenizer, mirna_tokenizer=mirna_tokenizer, split_type="groupshuffle_split",
                                             df=df, seed=seed, batch_size=batch_size, for_optuna=True, split_data=True)
 
 

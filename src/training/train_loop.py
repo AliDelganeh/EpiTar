@@ -129,7 +129,6 @@ def train_loop(model, critic1, critic2, num_epochs, batch_size,
                         g["base_lr"] = lr_head
 
                 for g in bert_groups:
-                    g["base_lr"] = lr_bert
                     optimizer.add_param_group(g)
                 
                 in_stage2= True
@@ -145,8 +144,9 @@ def train_loop(model, critic1, critic2, num_epochs, batch_size,
 
             else:
                 steps_in_stage2 = global_step - len_stage1
-                current_base_lr_head = get_cos_lr(steps_in_stage2, warmup_step_2, len_stage2, base_lr=lr_head)
-                current_base_lr_bert = get_cos_lr(steps_in_stage2, warmup_step_2, len_stage2, base_lr=lr_bert)
+                stage2_lr_head = 0.5 * lr_head
+                current_base_lr_head = get_cos_lr(steps_in_stage2, warmup_step_2, len_stage2, base_lr=stage2_lr_head)
+                current_base_lr_bert = get_cos_lr(steps_in_stage2, warmup_step_2, len_stage2, base_lr=stage2_lr_head)
                 
                 scale_factor_head = current_base_lr_head / lr_head
                 scale_factor_bert = current_base_lr_bert / lr_bert
@@ -220,8 +220,11 @@ def train_loop(model, critic1, critic2, num_epochs, batch_size,
 
             labels = batch["label"].squeeze(-1).long()
             pred = (torch.sigmoid(logits.squeeze(-1)) > 0.5).long()
+            
             train_correct += (pred == labels).sum().item()
             train_loss += loss.item() * accumulation_steps
+            avg_loss = train_loss / (batch_idx + 1)
+            
             total_samples += labels.size(0)
 
             running_cl += cl_loss.item()
@@ -229,7 +232,7 @@ def train_loop(model, critic1, critic2, num_epochs, batch_size,
             running_mirna_kl += mirna_kl_b.item()
 
             progress_bar.set_postfix({
-                "loss": f"{train_loss / (batch_idx + 1):.4f}",
+                "loss": f"{avg_loss:.4f}",
                 "lr_head": f"{current_base_lr_head:.2e}",
                 "lr_bert" : f"{current_base_lr_bert:.2e}",
                 "beta1": f"{beta1:.3f}",

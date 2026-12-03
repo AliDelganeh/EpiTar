@@ -57,8 +57,8 @@ class MultiTaskLoss(nn.Module):
         return kl
 
     def _compute_binary_cross_entropy(self, logits, labels):
-        binary_loss = F.binary_cross_entropy_with_logits(logits.squeeze(-1), 
-                                                          labels.float().squeeze(-1))
+        binary_loss = F.binary_cross_entropy_with_logits(logits.view(-1), 
+                                                          labels.float().view(-1))
 
         return binary_loss.mean()
 
@@ -70,14 +70,12 @@ class MultiTaskLoss(nn.Module):
             labels: shape = (batch, 1)
         """
 
-        bce = F.binary_cross_entropy_with_logits(logits.squeeze(-1), labels.float().squeeze(-1), reduction="none")
+        bce = F.binary_cross_entropy_with_logits(logits.view(-1), labels.float().squeeze(-1), reduction="none")
         pt = torch.exp(-bce)
 
-        alpha = torch..zeros_like(labels, dtype=torch.float32)
-
-        alpha = torch.where(labels==1, alpha_weights[0], alpha)
-        alpha = torch.where(labels==0, alpha_weights[1], alpha)
-
+        alpha = torch.zeros_like(labels, dtype=torch.float32)
+        alpha = torch.where(labels == 1, self.alpha_weight[0].to(alpha.dtype), alpha)
+        alpha = torch.where(labels == 0, self.alpha_weight[1].to(alpha.dtype), alpha)
         focal_loss = alpha * (1.0 - pt).pow(gamma) * bce
         return focal_loss.mean()
 

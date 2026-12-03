@@ -13,7 +13,7 @@ def prepare_weight_decay(module:nn.Module, weight_decay=0.05, lr=None):
         if not parameters.requires_grad:
             continue
 
-        w = 0.0 if any(nd in name for nd in no_decay_keywords) else weight_decay
+        w = 0.0 if any(nd in name.lower() for nd in no_decay_keywords) else weight_decay
 
         grouped_parameters ={"params": [parameters], "weight_decay": w ,"lr" : lr, "base_lr": lr, "group_type": "head"}
         optimizer_grouped_parameters.append(grouped_parameters)
@@ -29,7 +29,7 @@ def get_stage1_params(model, lr_head, lr_bert=None, weight_decay=0.05):
         for param in encoder.parameters():
             param.requires_grad = False
 
-    modules = ["film", "mirna_vib", "mrna_vib", "mlp", "mrna_attention", "mirna_attention", "pooling", "layernorm1", "Linear1"]
+    modules = ["film", "mirna_vib", "mrna_vib", "mlp", "mrna_attention", "mirna_attention", "pooling", "layernorm1", "Linear1", "mrna_cross_pooling", "mirna_cross_pooling"]
     for module in modules:
         if hasattr(model, module):
             mod = getattr(model, module)
@@ -38,16 +38,16 @@ def get_stage1_params(model, lr_head, lr_bert=None, weight_decay=0.05):
             )
     return optimizer_grouped_parameters
 
-def get_stage2_params(model, lr_head, lr_bert, weight_decay=0.05, deacy_rate=0.8):
+def get_stage2_params(model, lr_head, lr_bert, weight_decay=0.05, deacy_rate=0.95):
 
     """
-    unfreeze the last 6 layers of BERT encoders and apply LLRD
+    unfreeze LoRA parameters and apply LLRD
     """
     no_decay_keywords = ["bias", "layernorm", "layer_norm", "rmsnorm"]
     optimizer_header_parameters = []
     optimizer_bert_parameters = []
 
-    modules = ["film", "mirna_vib", "mrna_vib", "mlp", "mrna_attention", "mirna_attention", "pooling", "layernorm1", "Linear1"]
+    modules = ["film", "mirna_vib", "mrna_vib", "mlp", "mrna_attention", "mirna_attention", "pooling", "layernorm1", "Linear1", "mrna_cross_pooling", "mirna_cross_pooling"]
     for module in modules:
         if hasattr(model, module):
             mod = getattr(model, module)
@@ -57,30 +57,29 @@ def get_stage2_params(model, lr_head, lr_bert, weight_decay=0.05, deacy_rate=0.8
 
     #unfreeze bert model
     for encoder in [model.mirna_encoder, model.mrna_encoder]:
-        for parameters in encoder.parameters():
-            parameters.requires_grad = True
-
         num_layers = encoder.config.num_hidden_layers
 
         for name, parameters in encoder.named_parameters():
-            if any(k in name for k in ["classifier", "pooler"]):
-                lr = lr_bert
+            
+            if "lora" in name.lower():
+                parameters.requires_grad = True
 
-            elif "encoder.layer" in name:
-                current_layer = int(name.split("encoder.layer.")[1].split(".")[0])
-
-                if current_layer < num_layers - 6:
-                    parameters.requires_grad = False
-                    continue
-                else:
+                if  "encoder.layer" in name:
+                    current_layer = int(name.split("encoder.layer.")[1].split(".")[0])
                     idx_from_top = num_layers - current_layer - 1
-                    lr = lr_bert *(deacy_rate ** idx_from_top)
+                    lr = lr_bert * (deacy_rate ** idx_from_top)
 
-            else: #embedding layers
-                lr = lr_bert * (deacy_rate ** (num_layers +1))
+                else:
+                    lr = lr_bert
+                
+            else:
+                parameters.requires_grad = False
+                continue
 
-            w = 0.0 if any(nd in name for nd in no_decay_keywords) else weight_decay
+            
+            w = 0.0 if any(nd in name.lower() for nd in no_decay_keywords) else weight_decay
 
             grouped_parameters ={"params": [parameters], "weight_decay": w, "lr":lr, "base_lr": lr, "group_type" :"bert"}
             optimizer_bert_parameters.append(grouped_parameters)
+    
     return optimizer_header_parameters, optimizer_bert_parameters

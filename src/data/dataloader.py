@@ -6,11 +6,7 @@ from src.data.dataclass import BioDataset
 
 def parse_epivec(x):
     if isinstance(x, str):
-        x = x.strip()
-        if x.startswith("[") and "," not in x:
-            return np.fromstring(x.strip("[]"), sep=" ", dtype=np.float32)
-
-        return np.asarray( ast.literal_eval(x), dtype=np.float32)
+        return np.fromstring(x.strip("[]").replace(",", ""), sep=" ", dtype=np.float32 )
     return np.asarray(x, dtype=np.float32)
 
 def build_data(mrna_tokenizer, mirna_tokenizer, split_type=None, df=None, 
@@ -45,40 +41,22 @@ def build_data(mrna_tokenizer, mirna_tokenizer, split_type=None, df=None,
         elif split_type == "groupshuffle_split":
             gss_train = GroupShuffleSplit(n_splits=10, test_size=0.3, random_state=seed)
             
-            for train_idx, val_idx in gss_train.split(df, df["label"], groups=df["miRNA Seq (3'-->5')"]): 
-                if ( (len(df.iloc[train_idx]["label"].unique()) > 1) and (len(df.iloc[val_idx]["label"].unique()) > 1) ):
+            for train_idx, val_idx in gss_train.split(df, df["label"], groups=df["miRNA Seq (3'-->5')"]):
+                if ( len(df.iloc[train_idx]["label"].unique()) > 1 and len(df.iloc[val_idx]["label"].unique()) > 1):
                     train_df = df.iloc[train_idx].reset_index(drop=True)
                     val_test_df = df.iloc[val_idx].reset_index(drop=True)
                     break
-                
-                else:
-                    raise RuntimeError("No valid train/val-test split found — check label distribution.")
-
+            else:
+                raise RuntimeError("No valid train/val-test split found — check label distribution.")
 
             gss_val = GroupShuffleSplit(n_splits=10, test_size=0.5, random_state=seed)
             for val_idx, test_idx in gss_val.split(val_test_df, val_test_df["label"], groups=val_test_df["miRNA Seq (3'-->5')"]):
-                if ( (len(val_test_df.iloc[val_idx]["label"].unique() > 1)) and (len(val_test_df.iloc[test_idx]["label"].unique()>1)) ):
+                if ( len(val_test_df.iloc[val_idx]["label"].unique()) > 1 and len(val_test_df.iloc[test_idx]["label"].unique()) >1):
                     val_df = val_test_df.iloc[val_idx].reset_index(drop=True)
                     test_df = val_test_df.iloc[test_idx].reset_index(drop=True)
                     break
-                else:
-                    raise RuntimeError("No valid train/val-test split found — check label distribution.")
-
-
-        # else:
-        #     train_dataset = BioDataset(train_df, mrna_tokenizer, mirna_tokenizer)
-        #     val_dataset = BioDataset(val_df, mrna_tokenizer, mirna_tokenizer)
-        #     test_dataset = BioDataset(test_df, mrna_tokenizer, mirna_tokenizer)
-
-        #     train_loader = DataLoader(
-        #         train_dataset, batch_size=batch_size, shuffle=True, num_workers=2, pin_memory=True
-        #     )
-        #     val_loader = DataLoader(
-        #         val_dataset, batch_size=batch_size, shuffle=False, num_workers=2, pin_memory=True
-        #     )
-        #     test_loader = DataLoader(
-        #         test_dataset, batch_size=batch_size, shuffle=False, num_workers=2, pin_memory=True
-        #     )
+            else:
+                raise RuntimeError("No valid train/val-test split found — check label distribution.")
 
     #predefine split
     else:

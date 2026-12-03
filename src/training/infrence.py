@@ -39,17 +39,19 @@ def evaluate(model, val_loader, device, criterion, batch_size, gamma=None, beta1
                 )
             
        
-        total_sampels = batch["label"].size(0)
-        total_loss += loss.item() 
+        labels = batch["label"].cpu().view(-1)
+        total_sampel = labels.size(0)
+        total_loss += loss.item() * total_sampel
+        
         probs = torch.sigmoid(logits.squeeze(-1).float()).cpu().view(-1)
         preds = (probs > 0.5).long()
-        labels = batch["label"].cpu().view(-1)
+
 
         all_probs.extend(probs.numpy().tolist())
         all_labels.extend(labels.numpy().tolist())
         all_preds.extend(preds.numpy().tolist())
 
-    avg_loss = total_loss / total_sampels
+    avg_loss = total_loss / total_sampel
 
     val_matrics = compute_metrics(all_preds, all_probs, all_labels)
     val_matrics["loss"] = avg_loss
@@ -96,8 +98,9 @@ def test(model, test_dataloader, device, criterion, batch_size, gamma=None, beta
                 mask2=batch["mirna_attention_mask"]
                 )
 
-        total_sampels = batch["label"].size(0)
-        total_loss += loss.item()
+        labels = batch["label"].cpu().view(-1)
+        total_sampel = labels.size(0)
+        total_loss += loss.item() * total_sampel
         probs = torch.sigmoid(logits.squeeze(-1).float()).cpu().view(-1)
         preds = (probs > 0.5).long()
         labels = batch["label"].cpu().view(-1)
@@ -107,7 +110,7 @@ def test(model, test_dataloader, device, criterion, batch_size, gamma=None, beta
         all_preds.extend(preds.numpy().tolist())
     
     
-    avg_loss = total_loss / max(1, total_sampels)
+    avg_loss = total_loss / max(1, total_sampel)
 
     test_metrics = compute_metrics(all_preds, all_probs, all_labels)
     test_metrics["loss"] = avg_loss
@@ -115,6 +118,6 @@ def test(model, test_dataloader, device, criterion, batch_size, gamma=None, beta
     print(f"\n Test Loss: {test_metrics['loss']:.4f} | Acc: {test_metrics['accuracy']:.4f} | "
           f"\n AUC: {test_metrics['auc']:.4f} | AUPR: {test_metrics['aupr']:.4f} | F1: {test_metrics['f1']:.4f} |"
           f"\n sensitivity: {test_metrics['sensitivity']}| specificity: {test_metrics['specificity']} |"
-          f"\n ppv: {test_metrics['pp']} | npv: {test_metrics['npv']}")
+          f"\n ppv: {test_metrics['ppv']} | npv: {test_metrics['npv']}")
 
     return test_metrics, all_labels, all_probs

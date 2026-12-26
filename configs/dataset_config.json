@@ -1,10 +1,10 @@
 {
     "datasets": {
-        "epitar": "data/processed/epitar.csv",
-        "miraw": "data/processed/miraw.csv",
-        "mirawln": "data/processed/mirawln.csv",
-        "deepmirtar": "data/processed/deepmirtar.csv",
-        "deepmirtarln": "data/processed/deepmirtarln.csv"
+        "epitar": "data/epitar.csv",
+        "miraw": "data/miraw.csv",
+        "mirawln": "data/mirawln.csv",
+        "deepmirtar": "data/deepmirtar.csv",
+        "deepmirtarln": "data/deepmirtarln.csv"
     },
     "output_dirs": {
         "epitar": "results/epitar",

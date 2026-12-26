@@ -24,10 +24,9 @@ num_epochs = config["num_epochs"]
 best_config = config[f"{dataset_name}_config"]
 hyper_param = best_config["hyperparameters"]
 
-# seeds = random.Random(42).sample(range(2001), 29)
-# print(seeds)
+seeds = random.Random(42).sample(range(2001), 29)
+print(seeds)
 
-seeds = [1466, 1330]
 for i, seed in enumerate(seeds):
     print(f"run {i} / {len(seeds)} , from seed: {seed} started")
     

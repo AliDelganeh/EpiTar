@@ -1,0 +1,21 @@
+{
+    "study_name": "optuna_miraw",
+    "storage":"result/optuna_result/",
+    "seed":1379,
+    "n_trails": 15,
+
+    "datasets": {
+        "epitar": "data/processed/epitar.csv",
+        "miraw": "data/processed/miraw.csv",
+        "mirawln": "data/processed/mirawln.csv",
+        "deepmirtar": "data/processed/deepmirtar.csv",
+        "deepmirtarln": "data/processed/deepmirtarln.csv",
+        "sample_miraw": "data/processed/sample_miraw.csv"
+    },
+    
+    "selected_dataset": "sample_miraw",
+
+    "batch_size" : 32
+
+}
+

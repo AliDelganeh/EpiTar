@@ -1,0 +1,49 @@
+{
+    "datasets": {
+        "epitar": "data/processed/epitar.csv",
+        "miraw": "data/processed/miraw.csv",
+        "mirawln": "data/processed/mirawln.csv",
+        "deepmirtar": "data/processed/deepmirtar.csv",
+        "deepmirtarln": "data/processed/deepmirtarln.csv"
+    },
+    "output_dirs": {
+        "epitar": "results/epitar",
+        "miraw": "results/miraw",
+        "mirawln": "results/mirawln",
+        "deepmirtar": "results/deepmirtar",
+        "deepmirtarln": "results/deepmirtarln"
+    },
+    "selected_dataset": "miraw",
+    "num_epochs": 50,
+    "batch_size": 32,
+    
+    "miraw_config": {
+        "dataset_name": "miraw",
+        "best_trial": 7,
+        "best_value": 0.9118837214505382,
+        "hyperparameters": {
+            "lr_bert": 2.594657353877965e-05,
+            "lr_head": 0.00011128853174905746,
+            "latent_dim": 64,
+            "beta1": 0.013183373815907819,
+            "beta2": 0.5633610860788705,
+            "lambda1": 0.08536189862866832
+        }
+
+    },
+
+        "deepmirtar_config": {
+        "dataset_name": "deepmirtar",
+        "best_trial": 0,
+        "best_value": 0.8761453325927264,
+        "hyperparameters": {
+            "lr_bert": 1.827226177606625e-05,
+            "lr_head": 0.0008927180304353628,
+            "latent_dim": 64,
+            "beta1": 0.019403035920722005,
+            "beta2": 0.01940104771285279,
+            "lambda1": 0.0013066739238053278
+        }
+    }
+}
+

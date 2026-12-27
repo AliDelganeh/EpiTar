@@ -27,7 +27,7 @@ hyper_param = best_config["hyperparameters"]
 # seeds = random.Random(42).sample(range(2001), 29)
 # print(seeds)
 # seeds = [1309, 228, 51, 1518, 563, 501, 457, 285, 1508, 209, 1385, 1516, 1827, 1116, 178, 1209, 864, 65, 61, 191, 447, 476, 1034, 1232, 54, 1149, 407, 1466, 1330]
-seeds = [ 1149, 407, 1466, 1330]
+seeds = [228, 51, 1518]
 for i, seed in enumerate(seeds):
     print(f"run {i} / {len(seeds)} , from seed: {seed} started")
     

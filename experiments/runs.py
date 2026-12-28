@@ -17,7 +17,6 @@ dataset_path = project / config["datasets"][dataset_name]
 train_path = project / config["datasets"][dataset_name]
 test_path = project / config["datasets"][test_data]
 # save_dir = project / config["output_dirs"][dataset_name]
-save_dir = /content/drive/MyDrive/dataset_name
 
 batch_size = config["batch_size"]
 num_epochs = config["num_epochs"]

@@ -30,7 +30,7 @@ hyper_param = best_config["hyperparameters"]
 # seeds = [1309, 228, 51, 1518, 563, 501, 457, 285, 1508, 209, 1385, 1516, 1827, 1116, 178, 1209, 864, 65, 61, 191, 447, 476, 1034, 1232, 54, 1149, 407, 1466, 1330]
 seeds =  [501, 457]
 for i, seed in enumerate(seeds):
-    save_dir = f"/content/drive/MyDrive/dataset_name_{seed}"
+    save_dir = f"content/drive/MyDrive/deepmirtar_{seed}"
     print(f"run {i} / {len(seeds)} , from seed: {seed} started")
     
     run_experiment(

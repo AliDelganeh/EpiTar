@@ -16,7 +16,8 @@ test_data = str(dataset_name + "ln")
 dataset_path = project / config["datasets"][dataset_name]
 train_path = project / config["datasets"][dataset_name]
 test_path = project / config["datasets"][test_data]
-save_dir = project / config["output_dirs"][dataset_name]
+# save_dir = project / config["output_dirs"][dataset_name]
+save_dir = /content/drive/MyDrive/dataset_name
 
 batch_size = config["batch_size"]
 num_epochs = config["num_epochs"]
@@ -27,8 +28,9 @@ hyper_param = best_config["hyperparameters"]
 # seeds = random.Random(42).sample(range(2001), 29)
 # print(seeds)
 # seeds = [1309, 228, 51, 1518, 563, 501, 457, 285, 1508, 209, 1385, 1516, 1827, 1116, 178, 1209, 864, 65, 61, 191, 447, 476, 1034, 1232, 54, 1149, 407, 1466, 1330]
-seeds = [51, 1518]
+seeds =  [501, 457]
 for i, seed in enumerate(seeds):
+    save_dir = f"/content/drive/MyDrive/dataset_name_{seed}"
     print(f"run {i} / {len(seeds)} , from seed: {seed} started")
     
     run_experiment(
